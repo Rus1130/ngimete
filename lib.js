@@ -958,9 +958,6 @@ export class Writer {
         return ortho(this.text)
     }
 
-    // ᨈ ᨔᨙ ᨃᨙ ᨃᨘ ᨔᨙ
-    // t  e mb b e
-
     script(){
         return script(this.ortho())
     }
