@@ -4,13 +4,13 @@ ngingi	monkey(s)/cannibal(s)	Cannibals and Mutants
 né	fire	Nouns
 yam	foodstuff(s)	Irregular Plural Nouns
 yepë	day	Nouns
-yepwá	midday/noon	Nouns
+yepwá	midday/noon	Compound Nouns
 á'á	night	Nouns
 kaha	wood/tree	Nouns
 kopa	house	Nouns
-mem pele	knowledge	Nouns
+mem pele	knowledge	Compound Nouns
 më te	language/talk/tongue	Nouns
-ngimëte	human language	Nouns
+ngimëte	human language	Compound Nouns
 wisi	leaf(s)	Irregular Plural Nouns
 mbaba	idiot	Nouns
 táne	beach/shore/path	Nouns
@@ -18,38 +18,38 @@ so'o	north of the bonfire, into the forest	Religious Terms
 néna	south of the bonfire, off the cliff	Religious Terms
 sitwi	west of the bonfire, to the rolling hills	Religious Terms
 láma	east of the bonfire, to the beach	Religious Terms
-ngawu tapu	water collecter	Nouns
+ngawu tapu	water collecter	Compound Nouns
 yá	meat	Nouns
-tapu yá	shell/skin	Nouns
+tapu yá	shell/skin	Compound Nouns
 lu	this/it/thing	Nouns
 sepü	lake	Nouns
 us	rabbit	Nouns
-us tapu yá	rabbit skin	Nouns
+us tapu yá	rabbit skin	Compound Nouns
 kilikali	lizard	Nouns
-kilikali tapu yá	lizard skin	Nouns
+kilikali tapu yá	lizard skin	Compound Nouns
 ngawu te/nggate	drink	Nouns
-ken wisi	drug	Nouns
+ken wisi	drug	Compound Nouns
 kopāme	village/camp	Nouns
-noa ngingi	blue monkey(s)	Cannibals and Mutants
+noa ngingi	blue monkey(s)	Compound Nouns
 gala	elk/deer	Nouns
 pula/närla	place	Nouns
-sene ngingi	shrieker monkey(s)	Cannibals and Mutants
-bawë wisi/mbawë wisi	feather	Nouns
+sene ngingi	shrieker monkey(s)	Compound Nouns
+bawë wisi/mbawë wisi	feather	Compound Nouns
 tesi	pouch	Nouns
 fwí	arrow(s)	Irregular Plural Nouns
-ngawu tesi/ada	waterskin	Nouns
-fwí tesi	quiver	Nouns
+ngawu tesi/ada	waterskin	Compound Nouns
+fwí tesi	quiver	Compound Nouns
 hiho	stamina	Nouns
 nggala	fish	Nouns
-nggala tapu yá	fish scale(s)	Irregular Plural Nouns
+nggala tapu yá	fish scale(s)	Compound Nouns
 tsi'i	berry(s)	Irregular Plural Nouns
-noa tsi'i	poisonous berry(s)	Irregular Plural Nouns
+noa tsi'i	poisonous berry(s)	Compound Nouns
 ewu	health/blood	Nouns
 na	hunger	Nouns
 alu	sky/air	Nouns
 tapu	turtle (shell/hide)	Nouns
-kaha tsi'an te	wood mover	Nouns
-gala tapu yá	deer skin	Nouns
+kaha tsi'an te	wood mover	Compound Nouns
+gala tapu yá	deer skin	Compound Nouns
 mbúse	sap	Nouns
 nggusa	armsy	Cannibals and Mutants
 vin/ven	an annoying person	Nouns
@@ -59,11 +59,11 @@ paena/haina	virginia	Cannibals and Mutants
 boyepë	tomorrow 	Nouns
 yua	father	Nouns
 alo'a/äwa	mother	Nouns
-iluyepë	today	Nouns
-ati yua	grandfather	Nouns
-ati alo'a/ati äwa	grandmother	Nouns
-yam pula/yam närla	drying rack	Nouns
-kaha pula/kaha näla	wood storage	Nouns
+iluyepë	today	Compound Nouns
+ati yua	grandfather	Compound Nouns
+ati alo'a/ati äwa	grandmother	Compound Nouns
+yam pula/yam närla	drying rack	Compound Nouns
+kaha pula/kaha näla	wood storage	Compound Nouns
 seve	a selfish person	Nouns
 nggawi'i	god of rain	Religious Terms
 vovi'i	god of fire	Religious Terms
@@ -84,13 +84,13 @@ lata'a	part, piece	Nouns
 kaoleni	skeleton	Nouns about Bones, Limbs, Body Parts, and Death
 kaoki	bone	Nouns about Bones, Limbs, Body Parts, and Death
 bingi	tooth	Nouns about Bones, Limbs, Body Parts, and Death
-sene tapu yá	metal/pot	Nouns
+sene tapu yá	metal/pot	Compound Nouns
 nditi	eye	Nouns about Bones, Limbs, Body Parts, and Death
 wá	mouth	Nouns about Bones, Limbs, Body Parts, and Death
 hihi	nose	Nouns about Bones, Limbs, Body Parts, and Death
-payepë	yesterday	Nouns
+payepë	yesterday	Compound Nouns
 ábe	breast(s) (chest)	Irregular Plural Nouns
-fusabó	valley	Nouns
+fusabó	valley	Compound Nouns
 gemëte	nonsense, unintelligible	Nouns
 giya	word(s)	Irregular Plural Nouns
 e	archaic causative	dont add
@@ -106,7 +106,7 @@ eme	to do	Verbs
 meowi	to build	Verbs
 ndawi	to run	Verbs
 pele	to know	Verbs
-pelepele	to understand	Verbs
+pelepele	to understand	Compound Verbs
 ken	to fuck	Verbs
 ima	to sleep	Verbs
 më	to speak	Verbs
@@ -122,8 +122,8 @@ nggala le	to fish	Verbs
 pelele/peleyo	to learn	Verbs
 mëmë	to translate	Verbs
 yáni	to think	Verbs
-ngálowi/ngärlowi	to mangle	dont add
-ngátiwi	to destroy, to ruin, to annihilate	Verbs
+ngálowi/ngärlowi	to mangle	Compound Verbs
+ngátiwi	to destroy, to ruin, to annihilate	Compound Verbs
 kúnu	to involve, to gather (around)	Verbs
 yíse	to love	Verbs
 tsuti	to wander	Verbs
@@ -136,9 +136,9 @@ tapa	to touch/feel an object	Verbs
 fasu'i	to smell	Verbs
 bëm	to feel an emotion	Verbs
 nde'o	to see	Verbs
-wisiwisi	to cover	Verbs
+wisiwisi	to cover	Compound Verbs
 getsilu	to keep away	Verbs
-witsunde'o/witsundde'o	to forage	Verbs
+witsunde'o/witsundde'o	to forage	Compound Verbs
 míki	to hear, to listen	Verbs
 noa	dead/poisonous/deadly	Adjectives
 mboko	stupid	Adjectives
@@ -231,18 +231,18 @@ kahalala	stick/twig	Nouns
 peleli'i	god of knowledge 	Religious Terms
 gola	fat, obese	Adjectives
 gola ngingi	large ngingi	Cannibals and Mutants
-vovóna/vona	man	Nouns
-ngawóna/nggona	woman	Nouns
-kasë ngawu	oil	Nouns
-á'á yepwá/ágo	midnight	Nouns
+vovóna/vona	man	Compound Nouns
+ngawóna/nggona	woman	Compound Nouns
+kasë ngawu	oil	Compound Nouns
+á'á yepwá/ágo	midnight	Compound Nouns
 apeya	nice, good	Adjectives
 sepu	bad	Adjectives
 süm'on	to steal, to commit a crime	Superabstracted Verbs
-mem pele wisi	paper, scroll, text	Nouns
-wetsilu/tsutitiwi	to travel	Verbs
+mem pele wisi	paper, scroll, text	Compound Nouns
+wetsilu/tsutitiwi	to travel	Compound Verbs
 tsi'on	to kidnap, forcefully move	Superabstracted Verbs
 hógu	effigy	Nouns
-sümtiwi	to hope/wish (by extension; to desire)	Verbs
+sümtiwi	to hope/wish (by extension; to desire)	Compound Verbs
 ndawi'an	to forcibly run, flee	Abstracted Verbs
 atita	many (inanimate)	Adjectives
 atiya	many (animate)	Adjectives
@@ -250,9 +250,9 @@ kalahala	polite "mbaba mboko"	Nouns
 hühä	exhaustion	Nouns
 ima'on	to knock (someone) unconscious 	Superabstracted Verbs
 ngaowi'on	to defend (from attack)	Superabstracted Verbs
-mbigye	treasure	Nouns
+mbikye	treasure	Nouns
 angtiwí'o	ridiculous	Adjectives
-ndálohí	the passage of time	Nouns
+ndálohí	the passage of time	Compound Nouns
 ndálohí máfëtär	pass (the days) safely	Phrases
 ka ati alo'a napa'an yam pula/ka ati äwa napa'an yam näla	did you have to waste all the food by eating it when you weren't hungry?"	Phrases
 ndálohí kama	to stay awake the whole night	Phrases
@@ -262,9 +262,9 @@ kehibwá	low elevation mountain(s)	Irregular Plural Nouns
 máfu	bay	Nouns
 pa'ü'o	bone marrow	Nouns
 kini'an	to sell	Abstracted Verbs
-tapwá	seashell	Nouns
+tapwá	seashell	Compound Nouns
 kono	bottle	Nouns
-wi'ia kono/ewu ya kono	medicine	Nouns
+wi'ia kono/ewu ya kono	medicine	Compound Nouns
 sene tapi'i	metal god / plane	Religious Terms
 tseho	friend, acquaintance (formal)	Nouns
 ka 'a eme apelelala-ya ken	how are you (informal)	Phrases
@@ -339,7 +339,7 @@ sen/sam	but, however	Miscellaneous
 lohíyam	to continue (to do something)	Miscellaneous
 lohí	time	Nouns
 ka lohí kini yë X	can I have X time	Phrases
-sálohí	to miss (someone), to reminince (about something)	Verbs
+sálohí	to miss (someone), to reminince (about something)	Compound Verbs
 süm'an	to need/require	Abstracted Verbs
 giya 	building 	Nouns
 welebing	misunderstanding, mistranslation, mishap	Nouns
@@ -372,7 +372,7 @@ peye	face	Nouns
 ëwaya	another	Miscellaneous
 kuni	to send	Verbs
 yu'úla	to grieve	Verbs
-kuni mem te	messenger	Nouns
+kuni mem te	messenger	Compound Nouns
 fóse	absence	Nouns
 kálakü	nose-spitter (insult towards A'atsilwi speakers)	Nouns
 fogaäpüha	grunt-screecher (insult towards Standard speakers)	Nouns
@@ -478,7 +478,7 @@ tsim	to pray (to have a conversation with a deity)	Verbs
 bikyë	to pray (with the assumption that you will receive something from the deity)	Verbs
 temfe	to pray (to request something from the deity)	Verbs
 mundda	immediately, now, at this moment	Miscellaneous
-halóhëlu	as soon as possible	Phrases
+halóhëlu	as soon as possible	Adjectives
 fóvaki	stealthy, sneaky	Adjectives
 fusa	plain(s), meadow(s)	Irregular Plural Nouns
 gëlütu	cave(s)	Nouns
@@ -491,7 +491,7 @@ fufó	to extinguish (a fire)	Verbs
 yensa	to get/obtain	Verbs
 benise	to nurture (someone)	Verbs
 kokena	to grow (plants)	Verbs
-opu'uken	to breed (animals)	Verbs
+opu'uken	to breed (animals)	Compound Verbs
 kolo	to be certain, sure	Verbs
 ndayó'an	to break something	Abstracted Verbs
 ngi	person	Nouns
@@ -505,16 +505,16 @@ mandda	to inform, to tell	Verbs
 manddayo	to realize	Reflexive Verbs
 nagyuso	to receive	Reflexive Verbs
 yáne	(look) like this, in this fashion/way	Phrases
-witsunggá'o	to hunt (down), to track (down)	Verbs
-witsungkalu	to speak out (against), to protest	Verbs
-witsumbbenise'o	to adopt (someone), to take in (someone)	Verbs
-witsumbbele'o	to find (something) viable (to use)	Verbs
+witsunggá'o	to hunt (down), to track (down)	Compound Verbs
+witsungkalu	to speak out (against), to protest	Compound Verbs
+witsumbbenise'o	to adopt (someone), to take in (someone)	Compound Verbs
+witsumbbele'o	to find (something) viable (to use)	Compound Verbs
 yeba	atmosphere (of a room), vibe	Nouns
 witsumbbátsi'an	to harass	Abstracted Verbs
 mbendi	difficult	Adjectives
 téyi	thank you	Phrases
 kona/kone	to carry, to bring	Verbs
-witsunddenddu	to prevent (something), to block (an action)	Verbs
+witsunddenddu	to prevent (something), to block (an action)	Compound Verbs
 kewes	a dangerous place, "Hell"	Religious Terms
 ngewus	clan, tribe	Nouns
 kéle	to strike up (an informal) conversation	Verbs
@@ -527,7 +527,7 @@ gyeye	to nurse (a child)	Verbs
 kasëcya	dark	Adjectives
 léngá	a terror, a horror	Nouns
 vékye	to bring (as a side effect, unintentionally)	Verbs
-ndásana	to pass/walk/go through	Verbs
+ndásana	to pass/walk/go through	Compound Verbs
 nandda	easy	Adjectives
 fén	to latch onto (something), to hold onto	Verbs
 kilu	roof, top, cover	Nouns
@@ -752,6 +752,7 @@ hümä	to mumble	Verbs
 apesene	to sing	Verbs
 kapwá	a card (in a game)	Nouns
 gaguyu	foolish	Adjectives
+yumu	art	Nouns
 huliyan	artist	Nouns
 sísin	to rustle, to shake	Verbs
 sísingu	foliage	Nouns
@@ -848,5 +849,6 @@ suna	to arrive	Verbs
 súsi'i	god of water	Religious Terms
 kalapanai	the taboo action of chopping a head off it's body	Verbs
 kames	holy forest; trees/forest set aside near the chieftains house to preserve writings on	Religious Terms
-mëlu	native forms of writing	Nouns
+mëlu/tsitso	native forms of writing	Nouns
 kahamëlu	tree writing	Irregular Plural Nouns
+swasi	wheat	Nouns

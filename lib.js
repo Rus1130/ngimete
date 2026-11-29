@@ -453,8 +453,8 @@ export class ngimeteContent {
     static preMap = {
         "mbb": "M", // m.b
         "ndd": "N", // n.d
-        "ky": "C",
-        "gy": "J",
+        "ky": "c",
+        "gy": "ɟ",
         "ts": "S", // t͡s
         "y": "j",
         "?": ".",
@@ -488,8 +488,6 @@ export class ngimeteContent {
         "O": "oː",
         "U": "uː",
         "Q": "ɑː",
-        "C": "c",
-        "J": "ɟ",
         "B": "ᵐb",
         "D": "ⁿd",
         "G": "ᵑɡ",
@@ -588,7 +586,7 @@ export class ngimeteContent {
 
     static groups = {
         "V": "aeiouɑəyAEIOUQ",  
-        "C": "bdfghklmnpstvwjCJŋʔSBDG",
+        "C": "bdfghklmnpstvwjcɟŋʔSBDG",
         "N": "mnŋ",
         "Z": "pbfvshtS",
         "T": "Ss",
@@ -623,10 +621,10 @@ export class ngimeteContent {
         `TVl(?![${ngimeteContent.groups.V}])`, // (s/ts)-vowel-l not followed by vowel
         `CVN(?![${ngimeteContent.groups.V}])`, // consonant-vowel-nasal not followed by vowel
         `CVN(?=[${ngimeteContent.groups.C}])`, // consonant-vowel-nasal followed by consonant
-        `CVs(?![${ngimeteContent.groups.V}])`, // consonant-vowel-s not followed by vowel
+        `(C)?Vs(?![${ngimeteContent.groups.V}])`, // consonant-vowel-s not followed by vowel
         `VN(?=[${ngimeteContent.groups.C}])`, // vowel-nasal followed by consonant
         "CV",
-        "V",    
+        "V",
     ];
 
     // every valid syllable for each type, written out as IPA
