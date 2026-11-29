@@ -102,10 +102,7 @@ const random = dict.randomWord(["Connecting Letters", "Vowel Sounds", "Consonant
 
 
 
-input.textContent = random.value["Standard"]
-//input.textContent = "ngawu mbawë ngingi túwus á'á tsi'i nggala gyelu kyesi ndawi mbaba ngguso tsa'an ábao pifwe tuha welebing fetsimwa fesúa witsunggá'o fwí kewes fwígiwes tembbe us simbbärnta a'atsilwi ipalas esiya benise witsumbbenise'o imaso emeso fesúaso"
-
-//input.textContent = "kyawasana ndálohí gúhäsa máfëtär sebesikya kekéne ëvënefu sipilana lohíyam naoneno mótsiyo witsunddenddu yu'úla hükaka"
+input.textContent = "tantāmbitsëzte"//"tambatae'oyones. notesuwne" //random.value["Standard"]
 
 // console.log(random.key);
 updateOutput();
@@ -130,7 +127,30 @@ function updateOutput() {
         return;
     }
 
-    //console.log(ngimeteContent.syllablesPreMap(value))
+    const sentences = ngimeteContent
+        .dipthongsToPrivateUnicode(ngimeteContent.syllablesPreMap(value))
+        .split(/\|\.\||\|/).map(s => s.trim())
+
+    sentences.forEach((sentence, s_i) => {
+        sentence.split(" ").forEach((word, w_i) => {
+            word.split(".").forEach((syllable, sl_i) => {
+                const wordIPA = ngimeteContent.ipa(ngimeteContent.privateUnicodeToDiphthongs(word))
+                    .replaceAll(" || ", ".")
+
+                const syllableIPA = ngimeteContent.ipa(ngimeteContent.privateUnicodeToDiphthongs(syllable))
+
+                const displayedSyllable = syllableIPA.replaceAll(/\[|\]/g, "");
+                const displayedWord = wordIPA;
+
+                const validated = ngimeteContent.syllableShapeValidation.validate(syllable);
+
+                if(validated == null) console.log(`error: syllable ${syllableIPA} in word ${displayedWord} is invalid`)
+                else console.log(`${syllableIPA} - order ${validated}`)
+            
+            })
+            
+        })
+    })
 
     const cc = new ConlangContent(value);
     

@@ -458,7 +458,7 @@ export class ngimeteContent {
         special: "ᨛ",
     }
 
-    // orthography -> internal single-character symbols (applied in order)
+    // orthography to internal
     static preMap = {
         "mbb": "M", // m.b
         "ndd": "N", // n.d
@@ -485,17 +485,18 @@ export class ngimeteContent {
         "ó": "O", // oː
         "ú": "U", // uː
         "ä": "ɑ",
-        "ë": "ə",
+        "ə": "",
+        "ë": "@",
         "ü": "y",
         "..": ".",
 
         "z": "",
         "c": "",
-        "ə": "",
         "ā": "a"
 
     };
 
+    // internal to ipa
     static postMap = {
         "A": "aː",
         "E": "eː",
@@ -509,6 +510,7 @@ export class ngimeteContent {
         "S": "t͡s",
         "M": "mb",
         "N": "nd",
+        "@": "ə",
         "|.|": "||",
         "..": "",
     };
@@ -605,7 +607,7 @@ export class ngimeteContent {
     static diphthongChars = ngimeteContent.diphthongs.map((_, i) => String.fromCodePoint(0xE000 + i));
 
     static groups = {
-        "V": "aeiouɑəyAEIOUQ",  
+        "V": "aeiouɑ@yAEIOUQ",  
         "C": "bdfghklmnpstvwjcɟŋʔSBDG",
         "N": "mnŋ",
         "Z": "pbfvshtS",
@@ -616,22 +618,25 @@ export class ngimeteContent {
 
     static validSyllableShapes = {
         I: [
-            "V",
             "CV",
-            "ZwV",
+            "CW"
         ],
         II: [
+            "V",
             "W",
-            "CW",
-            "ZwW",
+            "Vs"
         ],
         III: [
             "CVJ",
-            "ZwVJ",
+            "CWJ"
         ],
         IV: [
-            "CWJ",
-            "ZwWJ",
+            "ZwV",
+            "ZwW"
+        ],
+        V: [
+            "ZwVJ",
+            "ZwWJ"
         ]
     }
 
@@ -641,15 +646,50 @@ export class ngimeteContent {
         `TVl(?![${ngimeteContent.groups.V}])`, // (s/ts)-vowel-l not followed by vowel
         `CVN(?![${ngimeteContent.groups.V}])`, // consonant-vowel-nasal not followed by vowel
         `CVN(?=[${ngimeteContent.groups.C}])`, // consonant-vowel-nasal followed by consonant
-        `(C)?Vs(?![${ngimeteContent.groups.V}])`, // consonant-vowel-s not followed by vowel
+        `(C)?Vs(?![${ngimeteContent.groups.V}w])`, // consonant-vowel-s not followed by vowel, w (to not override with ZwV)
         `VN(?=[${ngimeteContent.groups.C}])`, // vowel-nasal followed by consonant
         "CV",
         "V",
     ];
 
+    static syllableShapeValidation = {
+        shapeRegexes: Object.fromEntries(
+            Object.entries(ngimeteContent.validSyllableShapes).map(([type, shapes]) => [
+                type,
+                shapes.map(shape => new RegExp(
+                    "^" + [...shape].map(ch =>
+                        ngimeteContent.groups[ch] ? `[${ngimeteContent.groups[ch]}]` : ch
+                    ).join("") + "$"
+                ))
+            ])
+        ),
+
+        validate: (syllable) => {
+            for (const [type, regexes] of Object.entries(ngimeteContent.syllableShapeValidation.shapeRegexes)) {
+                const index = regexes.findIndex(re => re.test(syllable));
+                if (index !== -1) return `${type}.${index + 1}`;
+            }
+            return null;
+        }
+    }
+
+    static dipthongsToPrivateUnicode(string){
+        ngimeteContent.diphthongs.forEach((d, i) => {
+            string = string.replaceAll(d[0] + "." + d[1], ngimeteContent.diphthongChars[i]);
+        });
+        return string;
+    }
+
+    static privateUnicodeToDiphthongs(string) {
+        ngimeteContent.diphthongChars.forEach((c, i) => {
+            string = string.replaceAll(c, ngimeteContent.diphthongs[i][0] + ngimeteContent.diphthongs[i][1]);
+        });
+        return string;
+    }
+
     // every valid syllable for each type, written out as IPA
     static allValidSyllables = Object.fromEntries(
-        Object.entries(ngimeteContent.validSyllableShapes).map(([type, shapes]) => {
+        Object.entries(ngimeteContent.validSyllableShapes).flatMap(([type, shapes]) => {
             const expand = (shape) => [...shape].reduce(
                 (acc, ch) => acc.flatMap(prefix =>
                     [...(ngimeteContent.groups[ch] ?? ch)].map(c => prefix + c)
@@ -657,13 +697,16 @@ export class ngimeteContent {
                 [""]
             );
 
-            return [type, shapes.flatMap(expand).map(syllable => {
-                syllable = syllable.replace(
-                    /[\uE000-\uF8FF]/g,
-                    char => ngimeteContent.diphthongs[char.codePointAt(0) - 0xE000] ?? char
-                );
-                return applyRules(syllable, ngimeteContent.postMap);
-            })];
+            return shapes.map((shape, index) => [
+                `${type}.${index + 1}`,
+                expand(shape).map(syllable => {
+                    syllable = syllable.replace(
+                        /[\uE000-\uF8FF]/g,
+                        char => ngimeteContent.diphthongs[char.codePointAt(0) - 0xE000] ?? char
+                    );
+                    return applyRules(syllable, ngimeteContent.postMap);
+                })
+            ]);
         })
     );
 
@@ -671,8 +714,8 @@ export class ngimeteContent {
 
         let s = normalize(ortho(input));
 
-        s = s.replaceAll(/\.$/gm, "");
-        s = s.replaceAll(/\s*\.\s*/g, " || ");
+        s = s.replaceAll(/[.!?]+\s*$/gm, "");      // strip only trailing punctuation on each line
+        s = s.replaceAll(/\s*[.!?]\s*/g, " || ");  // mid-text sentence breaks become ||
         s = s.replaceAll(/\s*,\s*/g, " | ");
 
         s = applyRules(s, ngimeteContent.preMap);
@@ -683,24 +726,41 @@ export class ngimeteContent {
             .join(" ");
 
         return s;
-    }   
+    }
+
+    static ipa(input) {
+        let s = ngimeteContent.syllablesPreMap(input);
+
+        const IPA_FIXES = {
+            "n": "n̪",
+            "g": "ɡ",
+            // "a.o" -> "ao̯"
+            ...Object.fromEntries(
+                ngimeteContent.diphthongs.map(d => [
+                    d[0] + "." + d[1],
+                    d + ngimeteContent.non_syllabic_diacritic
+                ])
+            ),
+        };
+
+        
+        s = applyRules(s, IPA_FIXES);
+
+        s = applyRules(s, ngimeteContent.postMap);
+
+        let result = `[${s}]`
+
+
+        result = result
+            .replaceAll(/ \|\| \]/g, "]")
+
+        return result;
+    }
 
     constructor(){
         throw new Error("This class is not meant to me created.")
     }
 }
-
-const IPA_FIXES = {
-    "n": "n̪",
-    "g": "ɡ",
-    // "a.o" -> "ao̯"
-    ...Object.fromEntries(
-        ngimeteContent.diphthongs.map(d => [
-            d[0] + "." + d[1],
-            d + ngimeteContent.non_syllabic_diacritic
-        ])
-    ),
-};
 
 function compileTemplate(tpl, groups) {
     let re = "^";
@@ -738,22 +798,6 @@ function compileTemplate(tpl, groups) {
     }
 
     return new RegExp(re);
-}
-
-function ipa(input) {
-    let s = ngimeteContent.syllablesPreMap(input);
-    
-    s = applyRules(s, IPA_FIXES);
-
-    s = applyRules(s, ngimeteContent.postMap);
-
-    let result = `[${s}]`
-
-
-    result = result
-        .replaceAll(/ \|\| \]/g, "]")
-
-    return result;
 }
 
 function renderGlyph(character) {
@@ -877,7 +921,7 @@ export class ConlangContent {
     constructor(s) {
         s = s.trim().normalize("NFC").split("\n");
 
-        this.ipa = s.map(ipa).map(line => line.replaceAll("[]", ""));
+        this.ipa = s.map(ngimeteContent.ipa).map(line => line.replaceAll("[]", ""));
         this.ortho = s.map(ortho)
         this.script = s.map(line => script(ortho(line)));
     }
@@ -920,7 +964,7 @@ export class Writer {
     }
 
     ipa(){
-        return this.text.split("\n").map(ipa).join("\n").replaceAll("[]", "\n")
+        return this.text.split("\n").map(ngimeteContent.ipa).join("\n").replaceAll("[]", "\n")
     }
 
     ortho(){
@@ -938,7 +982,7 @@ export class Writer {
     both(alternateMode = false){
         if(alternateMode){
             return this.text.split("\n").map(line => {
-                return `${ortho(line)}\n${ipa(line).replaceAll("[]", "")}`
+                return `${ortho(line)}\n${ngimeteContent.ipa(line).replaceAll("[]", "")}`
             }).join("\n")
         }
         return `${this.ortho()}\n${this.ipa()}`
