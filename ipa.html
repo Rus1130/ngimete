@@ -1,29 +1,31 @@
 <style>
     textarea {
         resize: none;
+        font-family: monospace;
+        width: 100%;
+        overflow: hidden;
+        border: 1px solid #999;
+        padding: 5px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+        margin-bottom: 4px;
+        margin-top: 4px;
     }
+
+    #syllable-validity-report {
+        min-height: 24px;
+        padding: 2px;
+        padding-bottom: 4px;
+        user-select: none;
+    }
+
     textarea:focus {
         outline: none;
     }
 
     #input {
         min-height: 74px;
-    }
-
-    #out {
-        margin-bottom: 4px;
-    }
-
-    #out {
-        font-family: monospace;
-        width: 100%;
-        overflow: hidden;
-        resize: none;
-        border: 1px solid #ccc;
-        padding: 5px;
-        white-space: pre-wrap;   /* preserve spaces and line breaks */
-        word-wrap: break-word;   /* legacy, widely supported */
-        overflow-wrap: anywhere; /* modern way to break anywhere */
     }
 
     .back-to-main {
@@ -43,6 +45,15 @@
         cursor: pointer;
         font-size: 12px;
     }
+
+    span {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .hidden {
+        display: none;
+    }
 </style>
 
 <head>
@@ -56,22 +67,32 @@
     <div class="back-to-main">
         <button onclick="location.href='index.html'" style="padding: 4px;">Back to main page</button>
     </div>
-    Type a dash (-) to automatically put it the correct connecting letter.<br><br>
-    <textarea id="input" style="width: 100%; height: 80px; font-family: monospace;" placeholder="write text here" spellcheck="false"></textarea>
 
-    <textarea id="out" style="font-family: monospace; margin-top: 10px;" readonly placeholder="output" spellcheck="false"></textarea>
+    <div>
+        <span>Type a dash (-) to automatically put it the correct connecting letter.</span>
 
-    <button id="all" style="padding: 10px;">copy all</button>
-    <button id="script-ortho" style="padding: 10px;">copy script + ortho</button>
-    <button id="ortho-ipa" style="padding: 10px;">copy ortho + IPA</button>
-    <button id="script-ipa" style="padding: 10px;">copy script + IPA</button>
-    <button id="ortho" style="padding: 10px;">copy ortho</button>
-    <button id="ipa" style="padding: 10px;">copy IPA</button>
-    <button id="script" style="padding: 10px;">copy script</button>
+        <button id="all" style="padding: 10px;">copy all</button>
+        <button id="script-ortho" style="padding: 10px;">copy script + ortho</button>
+        <button id="ortho-ipa" style="padding: 10px;">copy ortho + IPA</button>
+        <button id="script-ipa" style="padding: 10px;">copy script + IPA</button>
+        <button id="ortho" style="padding: 10px;">copy ortho</button>
+        <button id="ipa" style="padding: 10px;">copy IPA</button>
+        <button id="script" style="padding: 10px;">copy script</button>
+    </div>
+    <textarea id="input" placeholder="write ngimëte here" spellcheck="false"></textarea>
+    <textarea id="out" readonly placeholder="output" spellcheck="false"></textarea>
+
+    <textarea id="syllable-validity-report" readonly placeholder="no input"></textarea>
+
     <label for="pretty-mode">
         <input type="checkbox" id="pretty-mode" checked>
         Pretty output
     </label>
+    <label for="advanced-toggle">
+        <input type="checkbox" id="advanced-toggle">
+        Advanced
+    </label>
+    <textarea id="advanced-output" readonly class="hidden" placeholder="no input"></textarea>
 </body>
 <script type="module">
 import { Writer, ConlangContent, ngimeteContent } from './lib.js';
@@ -82,11 +103,18 @@ await new Promise(r => setTimeout(r, 150));
 const input = document.getElementById("input");
 const output = document.getElementById("out");
 
-// const allButton = document.getElementById("all");
-// const orthoButton = document.getElementById("ortho");
-// const ipaButton = document.getElementById("ipa");
-// const orthoIPAButton = document.getElementById("ortho-ipa");
-// const scriptButton = document.getElementById("script");
+const syllableValidityOutput = document.getElementById("syllable-validity-report");
+const advancedOutput = document.getElementById("advanced-output");
+const advancedToggle = document.getElementById("advanced-toggle");
+
+advancedToggle.addEventListener("change", function(){
+    advancedOutput.classList.toggle("hidden", !advancedToggle.checked);
+    if(advancedToggle.checked){
+        advancedOutput.style.height = "auto";
+        advancedOutput.style.height = advancedOutput.scrollHeight + "px";
+    }
+})
+
 const prettyOutputCheckbox = document.getElementById("pretty-mode");
 
 const allButton = document.getElementById("all");
@@ -97,14 +125,11 @@ const orthoIPAButton = document.getElementById("ortho-ipa");
 const scriptOrthoButton = document.getElementById("script-ortho");
 const scriptIPAButton = document.getElementById("script-ipa");
 
-
 const random = dict.randomWord(["Connecting Letters", "Vowel Sounds", "Consonant Sounds", "Grammar"], true)
 
+input.textContent = "i í yo vovi'i, í yë apelelala. i ngingi gasene nam gangá yë. i mate tsuti gya yëpütu. á'á ndwa tiwi nam yepë ndwa lowi. ka kome tiwi?"
 
-
-input.textContent = "tantāmbitsëzte"//"tambatae'oyones. notesuwne" //random.value["Standard"]
-
-// console.log(random.key);
+setInputHeight();
 updateOutput();
 
 function setOutputText(text) {
@@ -122,38 +147,130 @@ function setInputHeight(){
 
 function updateOutput() {
     const value = input.value;
+
     if (!value) {
         setOutputText("");
+        syllableValidityOutput.value = "";
+        syllableValidityOutput.style.height = "auto";
+        advancedOutput.value = "";
+        advancedOutput.style.height = "auto";
         return;
     }
 
     const sentences = ngimeteContent
-        .dipthongsToPrivateUnicode(ngimeteContent.syllablesPreMap(value))
-        .split(/\|\.\||\|/).map(s => s.trim())
+        .dipthongsToPrivateUnicode(ngimeteContent.syllablesPreMap(value.replaceAll(/\r?\n/g, " ")))
+        .split(/\|\.\||\|/)
+        .map(s => s.trim())
+        .filter(s => s != "")
+
+    let failed = false;
+    let failures = [];
+
+    // each entry: [sentenceNum, wordNum, syllableIPA, shape, sentenceIPA, wordIPA]
+    let advancedSyllables = [];
 
     sentences.forEach((sentence, s_i) => {
-        sentence.split(" ").forEach((word, w_i) => {
+        sentence.split(" ").filter(w => w != "").forEach((word, w_i) => {
+            const wordIPA = ngimeteContent
+                .ipa(ngimeteContent.privateUnicodeToDiphthongs(word))
+                .replaceAll(" || ", ".");
+
             word.split(".").forEach((syllable, sl_i) => {
-                const wordIPA = ngimeteContent.ipa(ngimeteContent.privateUnicodeToDiphthongs(word))
-                    .replaceAll(" || ", ".")
-
-                const syllableIPA = ngimeteContent.ipa(ngimeteContent.privateUnicodeToDiphthongs(syllable))
-
-                const displayedSyllable = syllableIPA.replaceAll(/\[|\]/g, "");
-                const displayedWord = wordIPA;
+                const syllableIPA = ngimeteContent.ipa(ngimeteContent.privateUnicodeToDiphthongs(syllable));
 
                 const validated = ngimeteContent.syllableShapeValidation.validate(syllable);
 
-                if(validated == null) console.log(`error: syllable ${syllableIPA} in word ${displayedWord} is invalid`)
-                else console.log(`${syllableIPA} - order ${validated}`)
-            
+                advancedSyllables.push([
+                    s_i + 1,
+                    w_i + 1,
+                    syllableIPA.replaceAll(/\[|\]/g, ""),
+                    validated,
+                    sentence,
+                    wordIPA.replaceAll(/\[|\]/g, "")
+                ]);
+
+                if(validated == null) {
+                    failed = true
+                    failures.push([syllableIPA, wordIPA, s_i, w_i])
+                }
             })
-            
         })
     })
 
+    // build the tree: sentenceList[s][w] = list of syllables
+    const sentenceList = [];
+    const sentenceText = [];
+    const wordText = [];
+
+    for (let i = 0; i < advancedSyllables.length; i++) {
+        const sentenceNum = advancedSyllables[i][0] - 1;
+        const wordNum = advancedSyllables[i][1] - 1;
+        const syllable = advancedSyllables[i][2];
+        let shape = advancedSyllables[i][3];
+
+        if (sentenceList[sentenceNum] == undefined) sentenceList[sentenceNum] = [];
+        if (wordText[sentenceNum] == undefined) wordText[sentenceNum] = [];
+        if (sentenceList[sentenceNum][wordNum] == undefined) sentenceList[sentenceNum][wordNum] = [];
+
+        if (shape == null) shape = "INVALID";
+
+        sentenceText[sentenceNum] = advancedSyllables[i][4];
+        wordText[sentenceNum][wordNum] = advancedSyllables[i][5];
+
+        sentenceList[sentenceNum][wordNum].push(syllable + " :: " + shape);
+    }
+
+    // print the tree
+    let text = "";
+
+    for (let s = 0; s < sentenceList.length; s++) {
+        text += (s + 1) + " " + sentenceText[s] + "\n";
+
+        const words = sentenceList[s];
+
+        for (let w = 0; w < words.length; w++) {
+            let wordBranch = "├─";
+            let wordIndent = "│  ";
+            if (w == words.length - 1) {
+                wordBranch = "└─";
+                wordIndent = "   ";
+            }
+
+            text += wordBranch + " " + (w + 1) + "\n";
+
+            const syllables = words[w];
+
+            for (let sy = 0; sy < syllables.length; sy++) {
+                let syllableBranch = "├─";
+                if (sy == syllables.length - 1) syllableBranch = "└─";
+
+                text += wordIndent + syllableBranch + " " + syllables[sy] + "\n";
+            }
+        }
+
+        text += "\n";
+    }
+
+    advancedOutput.value = text.trim();
+
+    // validity report
+    if(failed == false) {
+        syllableValidityOutput.style.color = "green";
+        syllableValidityOutput.value = "No invalid syllables"
+    } else {
+        syllableValidityOutput.style.color = "red";
+        syllableValidityOutput.value = `Invalid syllable${failures.length == 1 ? "" : "s"}:\n`
+        syllableValidityOutput.value += failures.map(x => `    sentence ${x[2]} word ${x[3]} - ${x[0]} in ${x[1]}`).join("\n")
+    }
+
+    syllableValidityOutput.style.height = "auto";
+    syllableValidityOutput.style.height = syllableValidityOutput.scrollHeight + "px";
+
+    advancedOutput.style.height = "auto";
+    advancedOutput.style.height = advancedOutput.scrollHeight + "px";
+
     const cc = new ConlangContent(value);
-    
+
     setOutputText(cc.toString(prettyOutputCheckbox.checked, ["ortho", "script", "ipa"]));
 }
 

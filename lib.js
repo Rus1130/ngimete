@@ -485,13 +485,13 @@ export class ngimeteContent {
         "ó": "O", // oː
         "ú": "U", // uː
         "ä": "ɑ",
-        "ə": "",
         "ë": "@",
-        "ü": "y",
+        "ü": "Y",
         "..": ".",
 
         "z": "",
         "c": "",
+        "ə": "",
         "ā": "a"
 
     };
@@ -507,6 +507,7 @@ export class ngimeteContent {
         "B": "ᵐb",
         "D": "ⁿd",
         "G": "ᵑɡ",
+        "Y": "y",
         "S": "t͡s",
         "M": "mb",
         "N": "nd",
@@ -585,7 +586,7 @@ export class ngimeteContent {
         í: vowel("ᨖ", { top: true }),
         ó: vowel("ᨖ", { right: true }),
         ú: vowel("ᨖ", { top: true, right: true }),
-        "\uE00A": vowel("ᨖ", { bottom: true, special: true }), // är
+        "\uE00A": vowel("ᨖ", { bottom: true  }), // är
 
         // punctuation
         "(": { raw: true, base: "（" },
@@ -607,7 +608,7 @@ export class ngimeteContent {
     static diphthongChars = ngimeteContent.diphthongs.map((_, i) => String.fromCodePoint(0xE000 + i));
 
     static groups = {
-        "V": "aeiouɑ@yAEIOUQ",  
+        "V": "aeiouɑ@YAEIOUQ",  
         "C": "bdfghklmnpstvwjcɟŋʔSBDG",
         "N": "mnŋ",
         "Z": "pbfvshtS",
