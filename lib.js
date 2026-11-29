@@ -428,7 +428,13 @@ function syllabifyWord(word, groups, templates) {
         }
     }
 
-    return out.join(".");
+    const outString = out.join(".").replaceAll(/\.{1,}(?=.)/g, ".");
+
+    const syllableShapes = Object.values(ngimeteContent.validSyllableShapes).flat();
+
+    // add illegal syllable recognition or sum bs
+
+    return outString;
 }
 
 const mods = {
@@ -477,7 +483,6 @@ export class ngimeteContent {
         "ä": "ɑ",
         "ë": "ə",
         "ü": "y",
-
         "..": ".",
     };
 
