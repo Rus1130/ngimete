@@ -698,7 +698,7 @@ export class ngimeteContent {
 
     static privateUnicodeToDNum(string) {
         ngimeteContent.diphthongChars.forEach((c, i) => {
-            string = string.replaceAll(c, "W" + ngimeteContent.numberToSuperscript(i));
+            string = string.replaceAll(c, "W" + ngimeteContent.numberToSuperscript(i+1));
         });
         return string;
     }

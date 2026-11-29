@@ -107,13 +107,21 @@ const syllableValidityOutput = document.getElementById("syllable-validity-report
 const advancedOutput = document.getElementById("advanced-output");
 const advancedToggle = document.getElementById("advanced-toggle");
 
-advancedToggle.addEventListener("change", function(){
+advancedToggle.addEventListener("change", advancedContoller)
+
+function advancedContoller(){
     advancedOutput.classList.toggle("hidden", !advancedToggle.checked);
     if(advancedToggle.checked){
         advancedOutput.style.height = "auto";
         advancedOutput.style.height = advancedOutput.scrollHeight + "px";
     }
-})
+    localStorage.setItem("ngimete-ipa-advanced", JSON.stringify(advancedToggle.checked))
+}
+
+if(localStorage.getItem("ngimete-ipa-advanced") != null){
+    advancedToggle.checked = JSON.parse(localStorage.getItem("ngimete-ipa-advanced"))
+    advancedContoller();
+}
 
 const prettyOutputCheckbox = document.getElementById("pretty-mode");
 
@@ -127,8 +135,7 @@ const scriptIPAButton = document.getElementById("script-ipa");
 
 const random = dict.randomWord(["Connecting Letters", "Vowel Sounds", "Consonant Sounds", "Grammar"], true)
 
-input.textContent = "i í yo vovi'i, í yë apelelala. i ngingi gasene nam gangá yë. i mate tsuti gya yëpütu. á'á ndwa tiwi nam yepë ndwa lowi. ka kome tiwi?"
-
+input.textContent = random.value["Standard"]
 setInputHeight();
 updateOutput();
 
@@ -147,6 +154,8 @@ function setInputHeight(){
 
 function updateOutput() {
     const value = input.value;
+
+    advancedContoller()
 
     if (!value) {
         setOutputText("");
