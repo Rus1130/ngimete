@@ -625,19 +625,24 @@ export class ngimeteContent {
         II: [
             "V",
             "W",
-            "Vs"
         ],
         III: [
+            "VJ",
+        ],
+        IV: [
             "CVJ",
             "CWJ"
         ],
-        IV: [
+        V: [
             "ZwV",
             "ZwW"
         ],
-        V: [
+        VI: [
             "ZwVJ",
             "ZwWJ"
+        ],
+        X: [
+            "Vs"
         ]
     }
 
@@ -684,6 +689,13 @@ export class ngimeteContent {
     static privateUnicodeToDiphthongs(string) {
         ngimeteContent.diphthongChars.forEach((c, i) => {
             string = string.replaceAll(c, ngimeteContent.diphthongs[i][0] + ngimeteContent.diphthongs[i][1]);
+        });
+        return string;
+    }
+
+    static privateUnicodeToDNum(string) {
+        ngimeteContent.diphthongChars.forEach((c, i) => {
+            string = string.replaceAll(c, "Dt" + i);
         });
         return string;
     }
