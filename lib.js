@@ -440,14 +440,6 @@ function syllabifyWord(word, groups, templates) {
     return outString;
 }
 
-const mods = {
-    left: "ᨙ",
-    top: "ᨗ",
-    bottom: "ᨘ",
-    right: "ᨚ",
-    special: "ᨛ",
-}
-
 // every glyph starts from these flags; script_map entries only list what differs
 const GLYPH_DEFAULTS = { top: false, bottom: false, left: false, right: false, special: false, vowel: false };
 
@@ -458,12 +450,21 @@ const vowel = (base, extra) => ({ base, vowel: true, ...extra });
 export class ngimeteContent {
     static non_syllabic_diacritic = "̯";
 
-        // orthography -> internal single-character symbols (applied in order)
+    static vowelDiacritics = {
+        left: "ᨙ",
+        top: "ᨗ",
+        bottom: "ᨘ",
+        right: "ᨚ",
+        special: "ᨛ",
+    }
+
+    // orthography -> internal single-character symbols (applied in order)
     static preMap = {
         "mbb": "M", // m.b
         "ndd": "N", // n.d
         "ky": "c",
         "gy": "ɟ",
+        "är": "Q",
         "ts": "S", // t͡s
         "y": "j",
         "?": ".",
@@ -487,6 +488,12 @@ export class ngimeteContent {
         "ë": "ə",
         "ü": "y",
         "..": ".",
+
+        "z": "",
+        "c": "",
+        "ə": "",
+        "ā": "a"
+
     };
 
     static postMap = {
@@ -502,6 +509,7 @@ export class ngimeteContent {
         "S": "t͡s",
         "M": "mb",
         "N": "nd",
+        "|.|": "||",
         "..": "",
     };
 
@@ -517,6 +525,10 @@ export class ngimeteContent {
         "gy": "\uE009",
         "är": "\uE00A",
         "'": "\uE00B",
+        "ā": "ᨔᨎ",
+        "c": "ᨎ",
+        "ə": "ᨎ",
+        "z": "ᨎ",
         ",": " ᨞",
         ".": " ᨟",
         "?": " ᨟",
@@ -655,6 +667,24 @@ export class ngimeteContent {
         })
     );
 
+    static syllablesPreMap(input) {
+
+        let s = normalize(ortho(input));
+
+        s = s.replaceAll(/\.$/gm, "");
+        s = s.replaceAll(/\s*\.\s*/g, " || ");
+        s = s.replaceAll(/\s*,\s*/g, " | ");
+
+        s = applyRules(s, ngimeteContent.preMap);
+
+        s = s
+            .split(" ")
+            .map(s => syllabifyWord(s, ngimeteContent.groups, ngimeteContent.syllables))
+            .join(" ");
+
+        return s;
+    }   
+
     constructor(){
         throw new Error("This class is not meant to me created.")
     }
@@ -711,56 +741,17 @@ function compileTemplate(tpl, groups) {
 }
 
 function ipa(input) {
-    let s = normalize(ortho(input));
-
-    s = s.replaceAll("-", "");
-    s = s.replaceAll("=", "");
-
-    s = s.replaceAll(".", "||");
-    s = s.replaceAll(",", "|");
-
-    s = s.replaceAll("z", ".");
-    s = s.replaceAll("c", ".");
-    s = s.replaceAll("ə", ".");
-    s = s.replaceAll("ā", "a.");
-
-    s = s.replaceAll("är", "Q");
-
-    s = s.replaceAll('"', "");
-
-    s = applyRules(s, ngimeteContent.preMap);
-
-    s = s
-        .split(" ")
-        .map(s => syllabifyWord(s, ngimeteContent.groups, ngimeteContent.syllables))
-        .join(" ");
-
-
+    let s = ngimeteContent.syllablesPreMap(input);
+    
     s = applyRules(s, IPA_FIXES);
 
-    s = s
-        .replaceAll("...", ".")
-        .replaceAll(" ..", ".");
-
     s = applyRules(s, ngimeteContent.postMap);
-    
-    s = s
-        // .replaceAll("ɑ.r", "ɑː")
-        .replaceAll(".|.|", " || ")
-        .replaceAll(".|", " | ")
-
 
     let result = `[${s}]`
 
 
     result = result
-        .replaceAll(" || ]", "]")
-        .replaceAll(" | ]", "]")
-        .replaceAll(" ||  ", " || ")
-        .replaceAll(" |  ", " | ")
-        .replaceAll("(.", "(")
-        .replaceAll(".)", ")")
-
+        .replaceAll(/ \|\| \]/g, "]")
 
     return result;
 }
@@ -773,39 +764,17 @@ function renderGlyph(character) {
     }
 
     let base = character.base;
-    if(character.left)   base += mods.left;
-    if(character.top)    base += mods.top;
-    if(character.special)base += mods.special;
-    if(character.bottom) base += mods.bottom;
-    if(character.right)  base += mods.right;
+    if(character.left)   base += ngimeteContent.vowelDiacritics.left;
+    if(character.top)    base += ngimeteContent.vowelDiacritics.top;
+    if(character.special)base += ngimeteContent.vowelDiacritics.special;
+    if(character.bottom) base += ngimeteContent.vowelDiacritics.bottom;
+    if(character.right)  base += ngimeteContent.vowelDiacritics.right;
     return base;
 }
 
-function findMergeTarget(renderPipeline) {
-    const i = renderPipeline.length - 1;
-    if (i < 0) return null;
-
-    const glyph = renderPipeline[i];
-
-    if (!glyph || glyph.raw) return null;
-    if (glyph.merged) return null;
-
-    if (glyph.multi) {
-        const lastPart = glyph.parts[glyph.parts.length - 1];
-        if (!lastPart.merged) return { glyph, index: i };
-        return null;
-    }
-
-    return { glyph, index: i };
-}
-
 function script(s){
-    s = s.replaceAll("ā", "ᨔᨎ")
-        .replaceAll("c", "ᨎ")
-        .replaceAll("ə", "ᨎ")
-        .replaceAll("z", "ᨎ");
-
     s = applyRules(s, ngimeteContent.script_replace_list);
+    s = s.replaceAll(/\s᨟$/gm, "");
 
     const VOWEL_AA = "ᨖ"
     const VOWEL_LONG_MARKER = "ᨑ"
@@ -981,11 +950,13 @@ export class Word {
     static setDialects(dialects = ["Standard"]) {
         Word.dialects = dialects;
     }
+    static timeGate = Date.now();
     
     constructor(key, value) {
         this.key = key;
         this.value = {};
         this.script = {};
+        this.raw = {}
         this.category = undefined;
 
         if(Word.dialects.length == 0){
@@ -994,19 +965,24 @@ export class Word {
         }
 
         if(arguments.length - 1 < Word.dialects.length){
-            this.value[Word.dialects[0]] = ortho(value);
+            const orth = ortho(value);
+
+            this.value[Word.dialects[0]] = orth;
             this.script[Word.dialects[0]] = new ConlangContent(value);
+
         } else {
             for(let i = 1; i < arguments.length; i++){
-                this.value[Word.dialects[i-1]] = ortho(arguments[i]);
+                const orth = ortho(arguments[i]);
+                this.value[Word.dialects[i-1]] = orth;
                 this.script[Word.dialects[i-1]] = new ConlangContent(arguments[i]);
             }
         }
 
         // for each dialect that isnt the standard one
         Word.dialects.forEach(dialect => {
-            if((this.value[dialect] == undefined)) this.value[dialect] = ortho(this.value["Standard"]);
-            if((this.script[dialect] == undefined)) this.script[dialect] = new ConlangContent(this.value[dialect]);
+            const orth = ortho(this.value["Standard"]);
+            if(this.value[dialect] == undefined) this.value[dialect] = orth;
+            if(this.script[dialect] == undefined) this.script[dialect] = new ConlangContent(this.value[dialect]);
         });
     }
 
@@ -1020,6 +996,5 @@ export class WordSearchResult {
         this.searchTerm = searchTerm;
         this.results = results;
         this.excludedCategories = excludedCategories;
-        this.dialect = undefined;
     }
 }

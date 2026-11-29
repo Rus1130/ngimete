@@ -74,7 +74,7 @@
     </label>
 </body>
 <script type="module">
-import { Writer, ConlangContent } from './lib.js';
+import { Writer, ConlangContent, ngimeteContent } from './lib.js';
 import { dict } from './dictionary.js';
 
 await new Promise(r => setTimeout(r, 150));
@@ -107,7 +107,7 @@ input.textContent = random.value["Standard"]
 
 //input.textContent = "kyawasana ndálohí gúhäsa máfëtär sebesikya kekéne ëvënefu sipilana lohíyam naoneno mótsiyo witsunddenddu yu'úla hükaka"
 
-console.log(random.key);
+// console.log(random.key);
 updateOutput();
 
 function setOutputText(text) {
@@ -129,6 +129,8 @@ function updateOutput() {
         setOutputText("");
         return;
     }
+
+    //console.log(ngimeteContent.syllablesPreMap(value))
 
     const cc = new ConlangContent(value);
     
