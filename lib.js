@@ -8,6 +8,7 @@ export class Dictionary {
      * true - loading complete
      */
     ready = null;
+    static dialect = undefined;
 
     static levenshtein(a, b) {
         const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
@@ -174,6 +175,8 @@ export class Dictionary {
         let swap = options?.swap || false;
         let excludedCategories = options?.excludedCategories || [];
         let regexSearch = options?.regexSearch || false;
+
+        Dictionary.dialect = dialect;
 
         if(this.ready != true){
             throw new Error("Dictionary not loaded yet. Please wait for the dictionary to load before searching.");
@@ -977,6 +980,7 @@ export class Writer {
 }
 
 export class Word {
+    static dialects = [];
     static setDialects(dialects = ["Standard"]) {
         Word.dialects = dialects;
     }
@@ -987,7 +991,7 @@ export class Word {
         this.script = {};
         this.category = undefined;
 
-        if(Word.dialects == undefined){
+        if(Word.dialects.length == 0){
             console.warn("Dialects not set. Defaulting to \"Standard\" dialect.")
             Word.dialects = ["Standard"];
         }
@@ -997,14 +1001,14 @@ export class Word {
             this.script[Word.dialects[0]] = new ConlangContent(value);
         } else {
             for(let i = 1; i < arguments.length; i++){
-                this.value[Word.dialects[i-1]] = arguments[i];
+                this.value[Word.dialects[i-1]] = ortho(arguments[i]);
                 this.script[Word.dialects[i-1]] = new ConlangContent(arguments[i]);
             }
         }
 
         // for each dialect that isnt the standard one
         Word.dialects.forEach(dialect => {
-            if((this.value[dialect] == undefined)) this.value[dialect] = this.value["Standard"];
+            if((this.value[dialect] == undefined)) this.value[dialect] = ortho(this.value["Standard"]);
             if((this.script[dialect] == undefined)) this.script[dialect] = new ConlangContent(this.value[dialect]);
         });
     }
@@ -1019,5 +1023,6 @@ export class WordSearchResult {
         this.searchTerm = searchTerm;
         this.results = results;
         this.excludedCategories = excludedCategories;
+        this.dialect = undefined;
     }
 }
