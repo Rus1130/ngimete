@@ -190,18 +190,34 @@ export class Dictionary {
         };
 
         const regexShorthand = {
-            "VS": set("aeiouäëü"),
-            "VL": set("áéíóú", ["är"]),
+            // short vowels
+            "A": set("aeiouäëü"),
+            // long vowels
+            "Á": set("áéíóú", ["är"]),
 
-            "CU": set("ptkfsh", ["ky"]),
-            "CV": set("bdmnvwyl'", ["gy"]),
+            // voiceless consonants
+            "K": set("ptkfsh", ["ky", "ts"]),
+            // voiced consonants
+            "G": set("bdmnvwyl'", ["gy", "ngg", "ng", "nd(?!d)", "mb(?!b)"]),
 
-            "C": set("ptdkbg'mnfvshwyl", ["gy", "ky"]),
+            // all consonants
+            "C": set("ptdkbg'mnfvshwyl", ["ts", "gy", "ky", "ngg", "ng", "nd(?!d)", "mb(?!b)"]),
+            // all vowels
             "V": set("aeiouáéíóúäëü", ["är"]),
 
-            "PN": set("", ["ngg", "nd(?!d)", "mb(?!b)"]),
-            "NF": set("mn", ["ngg", "ng", "nd(?!d)", "mb(?!b)"]),
-            "N":  set("mn", ["ng(?!g)"]),
+            // prenasalized
+            "B": set("", ["ngg", "nd(?!d)", "mb(?!b)"]),
+            // all nasals
+            "N": set("mn", ["ngg", "ng", "nd(?!d)", "mb(?!b)"]),
+            // plain
+            "P":  set("mn", ["ng(?!g)"]),
+
+            // Z group
+            "Z": set("pbfvsht", ["ts"]),
+            // T group
+            "T": set("s", ["ts"]),
+            // J group
+            "J": set("mns", ["ng"])
         };
         
         const expandedSearchTerm = searchTerm.replace(
@@ -462,7 +478,7 @@ export class ngimeteContent {
     static preMap = {
         "mbb": "M", // m.b
         "ndd": "N", // n.d
-        "ky": "c",
+        "ky": "C",
         "gy": "ɟ",
         "är": "Q",
         "ts": "S", // t͡s
@@ -489,10 +505,10 @@ export class ngimeteContent {
         "ü": "Y",
         "..": ".",
 
-        "z": "",
-        "c": "",
-        "ə": "",
-        "ā": "a"
+        "z": "-",
+        "c": "-",
+        "ə": "-",
+        "ā": "a-"
 
     };
 
@@ -512,6 +528,7 @@ export class ngimeteContent {
         "M": "mb",
         "N": "nd",
         "@": "ə",
+        "C": "c",
         "|.|": "||",
         "..": "",
     };
@@ -607,7 +624,7 @@ export class ngimeteContent {
 
     static groups = {
         "V": "aeiouɑ@YAEIOUQ",  
-        "C": "bdfghklmnpstvwjcɟŋʔSBDG",
+        "C": "bdfghklmnpstvwjCɟŋʔSBDG",
         "N": "mnŋ",
         "Z": "pbfvshtS",
         "T": "Ss",
@@ -617,15 +634,15 @@ export class ngimeteContent {
 
     static validSyllableShapes = {
         I: [
-            "CV",
-            "CW"
+            "CV", // la
+            "CW" // noa
         ],
         II: [
-            "V",
-            "W",
+            "V", // a
+            "W", // ao
         ],
         III: [
-            "VJ",
+            "VJ", // us
         ],
         IV: [
             "CVJ",
@@ -640,20 +657,22 @@ export class ngimeteContent {
             "ZwWJ"
         ],
         X: [
-            "Vs"
-        ]
+            "Til" //silsetsalo
+        ],
     }
 
     static syllables = [
         `kid`, // special case for "kid"
-        "ZwV", // (p/b/f/v/s/h/ts)w(vowel)
-        `TVl(?![${ngimeteContent.groups.V}])`, // (s/ts)-vowel-l not followed by vowel
-        `CVN(?![${ngimeteContent.groups.V}])`, // consonant-vowel-nasal not followed by vowel
-        `CVN(?=[${ngimeteContent.groups.C}])`, // consonant-vowel-nasal followed by consonant
-        `(C)?Vs(?![${ngimeteContent.groups.V}w])`, // consonant-vowel-s not followed by vowel, w (to not override with ZwV)
-        `VN(?=[${ngimeteContent.groups.C}])`, // vowel-nasal followed by consonant
+        `ZwVJ(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // ZwVs word-finally
+        `ZwVN(?=[${ngimeteContent.groups.C}])`, // ZwVN followed by a consonant
+        `ZwV`, // ZwV
+        `Til(?![${ngimeteContent.groups.V}])`, // Sil not followed by vowel
+        `CVN(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // CVN word-finally
+        `(C)?VN(?=[${ngimeteContent.groups.C}])`, // (C)VN not followed by consonant
+        `(C)?Vs(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // (C)Vs word-finally
         "CV",
-        "V",
+        `VN(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`,// VN word-finally
+        "V"
     ];
 
     static syllableShapeValidation = {
@@ -736,10 +755,13 @@ export class ngimeteContent {
 
         s = applyRules(s, ngimeteContent.preMap);
 
+
         s = s
             .split(" ")
             .map(s => syllabifyWord(s, ngimeteContent.groups, ngimeteContent.syllables))
             .join(" ");
+
+        s = s.replaceAll(".-.", ".")
 
         return s;
     }

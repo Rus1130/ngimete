@@ -412,7 +412,7 @@ kuniyo	to embark	Reflexive Verbs
 bátsiyo	to welcome	Reflexive Verbs
 kyelu	foreign script, writing	Nouns
 seyaya	to list	Verbs
-nagyu	to fetch, to grab (someone)	Verbs
+naku/nagyu	to fetch, to grab (someone)	Verbs
 seyayaso	to register one's self, to sign up	Reflexive Verbs
 ndaoba	basement, cellar	Verbs
 báli	porch, foyer	Verbs
@@ -503,7 +503,7 @@ gábewa	strong	Adjectives
 yufe	weak	Adjectives
 mandda	to inform, to tell	Verbs
 manddayo	to realize	Reflexive Verbs
-nagyuso	to receive	Reflexive Verbs
+nakuso/nagyuso	to receive	Reflexive Verbs
 yáne	(look) like this, in this fashion/way	Phrases
 witsunggá'o	to hunt (down), to track (down)	Compound Verbs
 witsungkalu	to speak out (against), to protest	Compound Verbs
@@ -803,9 +803,9 @@ fehe	fast	Adjectives
 í'imepe	the ngimëte religion	Nouns
 wéte	"dumb", divine ignorance	Adjectives
 yátane	flesh	Nouns
-migyo	slow	Adjectives
-migyo'an	to be bored	Abstracted Verbs
-migyo'an-ya	bored	Adjectives
+mikyo	slow	Adjectives
+mikyo'an	to be bored	Abstracted Verbs
+mikyo'an-ya	bored	Adjectives
 seve-ya	lonely	Adjectives
 tsefese-le	existence	Nouns
 nga-ya	endless	Adjectives
