@@ -597,11 +597,9 @@ export class ngimeteContent {
         "ao",
         "eo",
         "oa",
-        "ie",
         "ae",
         "ua",
         "ai",
-        "ia"
     ]
 
     // private-use placeholder characters standing in for each diphthong (index-aligned)
@@ -679,6 +677,11 @@ export class ngimeteContent {
         }
     }
 
+    static numberToSuperscript(number) {
+        const superscripts = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+        return String(number).replace(/\d/g, d => superscripts[d]);
+    }
+
     static dipthongsToPrivateUnicode(string){
         ngimeteContent.diphthongs.forEach((d, i) => {
             string = string.replaceAll(d[0] + "." + d[1], ngimeteContent.diphthongChars[i]);
@@ -695,7 +698,7 @@ export class ngimeteContent {
 
     static privateUnicodeToDNum(string) {
         ngimeteContent.diphthongChars.forEach((c, i) => {
-            string = string.replaceAll(c, "Dt" + i);
+            string = string.replaceAll(c, "W" + ngimeteContent.numberToSuperscript(i));
         });
         return string;
     }
