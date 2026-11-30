@@ -135,7 +135,7 @@ const scriptIPAButton = document.getElementById("script-ipa");
 
 const random = dict.randomWord(["Connecting Letters", "Vowel Sounds", "Consonant Sounds", "Grammar"], true)
 
-input.textContent = `tuwusəle`//random.value["Standard"]
+input.textContent = `la noa a ao us fus faes fwus fwaes kidna siltsesalo`//random.value["Standard"]
 setInputHeight();
 updateOutput();
 
@@ -167,10 +167,12 @@ function updateOutput() {
     }
 
     const sentences = ngimeteContent
-        .dipthongsToPrivateUnicode(ngimeteContent.syllablesPreMap(value.replaceAll(/\r?\n/g, " ")))
+        .dipthongsToPrivateUnicode(ngimeteContent.syllablesPreMap(value.replaceAll(/\r?\n/g, " "))[0])
         .split("|.|")
         .map(s => s.trim())
         .filter(s => s != "")
+
+    const internalSyllables = ngimeteContent.syllablesPreMap(value.replaceAll(/\r?\n/g, " "))[1].filter(inner => !inner.includes(-1));
 
     let failed = false;
     let failures = [];
@@ -233,9 +235,11 @@ function updateOutput() {
 
     // print the tree
     let text = "";
+    let wordCounter = 0;
 
     for (let s = 0; s < sentenceList.length; s++) {
-        text += (s + 1) + " " + ngimeteContent.privateUnicodeToDNum(sentenceText[s]) + "\n";
+        const sentenceDisplay = ngimeteContent.privateUnicodeToDNum(sentenceText[s]).replaceAll(".", "");
+        text += `${s + 1} ${sentenceDisplay}\n`;
 
         const words = sentenceList[s];
 
@@ -247,7 +251,7 @@ function updateOutput() {
                 wordIndent = "   ";
             }
 
-            text += wordBranch + " " + (w + 1) + "\n";
+            text += `${wordBranch} ${w + 1} ${sentenceDisplay.replaceAll(/\s\|\|?\s/g, " ").split(" ")[w]}\n`;
 
             const syllables = words[w];
 
@@ -255,10 +259,16 @@ function updateOutput() {
                 let syllableBranch = "├─";
                 if (sy == syllables.length - 1) syllableBranch = "└─";
 
-                text += wordIndent + syllableBranch + " " + syllables[sy] + "\n";
+                text += `${wordIndent}${syllableBranch} ${syllables[sy]}`;
+
+                if(!syllables[sy].includes("INVALID")) {
+                    text += ` (${internalSyllables[wordCounter + w][sy]})`
+                }
+                text += "\n" 
             }
         }
 
+        wordCounter += words.length;
         text += "\n";
     }
 

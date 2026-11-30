@@ -103,7 +103,7 @@ export class Dictionary {
 
     addWord(category, word) {
         for(let i = 1; i < arguments.length; i++){
-            if(!arguments[i] instanceof Word) throw new Error("All arguments must be of type Word");
+            if(!(arguments[i] instanceof Word)) throw new Error("All arguments must be of type Word");
             if(this.dict[category] === undefined){
                 this.dict[category] = [];
             }
@@ -419,11 +419,19 @@ function applyRules(str, rules) {
     return str;
 }
 
+class SyllableReport {
+    constructor(out, syllables){
+        this.out = out;
+        this.syllables = syllables;
+    }
+}
+
 function syllabifyWord(word, groups, templates) {
     const compiled = templates
         .map(t => compileTemplate(t, groups))
 
     let out = [];
+    let syllablesUsed = [];
     let i = 0;
 
     while (i < word.length) {
@@ -434,6 +442,7 @@ function syllabifyWord(word, groups, templates) {
             const m = slice.match(re);
             if (m) {
                 out.push(m[0]);
+                syllablesUsed.push(compiled.indexOf(re))
                 i += m[0].length;
                 matched = true;
                 break;
@@ -441,19 +450,15 @@ function syllabifyWord(word, groups, templates) {
         }
 
         if (!matched) {
-            // fallback: consume one char to avoid infinite loop
             out.push(word[i]);
+            syllablesUsed.push(-1);
             i++;
         }
     }
 
     const outString = out.join(".").replaceAll(/\.{1,}(?=.)/g, ".");
 
-    const syllableShapes = Object.values(ngimeteContent.validSyllableShapes).flat();
-
-    // add illegal syllable recognition or sum bs
-
-    return outString;
+    return new SyllableReport(outString, syllablesUsed)
 }
 
 // every glyph starts from these flags; script_map entries only list what differs
@@ -656,23 +661,26 @@ export class ngimeteContent {
             "ZwVJ",
             "ZwWJ"
         ],
+        IX: [
+            "kid" // kidna
+        ],
         X: [
             "Til" //silsetsalo
         ],
     }
 
     static syllables = [
-        `kid`, // special case for "kid"
-        `ZwVJ(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // ZwVs word-finally
-        `ZwVN(?=[${ngimeteContent.groups.C}])`, // ZwVN followed by a consonant
-        `ZwV`, // ZwV
-        `Til(?![${ngimeteContent.groups.V}])`, // Sil not followed by vowel
-        `CVN(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // CVN word-finally
-        `(C)?VN(?=[${ngimeteContent.groups.C}])`, // (C)VN not followed by consonant
-        `(C)?Vs(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // (C)Vs word-finally
-        "CV",
-        `VN(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`,// VN word-finally
-        "V"
+/* 0 */     `kid(?=[${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // "kid" non-word-finally
+/* 1 */     `ZwVJ(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // ZwVs word-finally
+/* 2 */     `ZwVN(?=[${ngimeteContent.groups.C}])`, // ZwVN followed by a consonant
+/* 3 */     `ZwV`, // ZwV
+/* 4 */     `Til(?![${ngimeteContent.groups.V}])`, // Sil not followed by vowel
+/* 5 */     `CVN(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // CVN word-finally
+/* 6 */     `(C)?VN(?=[${ngimeteContent.groups.C}])`, // (C)VN not followed by consonant
+/* 7 */     `(C)?Vs(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`, // (C)Vs word-finally
+/* 8 */     "CV",
+/* 9 */     `VN(?![${ngimeteContent.groups.V}${ngimeteContent.groups.C}])`,// VN word-finally
+/* 10 */    "V"
     ];
 
     static syllableShapeValidation = {
@@ -755,19 +763,24 @@ export class ngimeteContent {
 
         s = applyRules(s, ngimeteContent.preMap);
 
+        const syllables = [];
 
         s = s
             .split(" ")
-            .map(s => syllabifyWord(s, ngimeteContent.groups, ngimeteContent.syllables))
+            .map(s => {
+                const syllableReport = syllabifyWord(s, ngimeteContent.groups, ngimeteContent.syllables);
+                syllables.push(syllableReport.syllables);
+                return syllableReport.out;
+            })
             .join(" ");
 
         s = s.replaceAll(".-.", ".")
 
-        return s;
+        return [s, syllables];
     }
 
     static ipa(input) {
-        let s = ngimeteContent.syllablesPreMap(input);
+        let s = ngimeteContent.syllablesPreMap(input)[0];
 
         const IPA_FIXES = {
             "n": "n̪",
