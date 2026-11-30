@@ -135,7 +135,7 @@ const scriptIPAButton = document.getElementById("script-ipa");
 
 const random = dict.randomWord(["Connecting Letters", "Vowel Sounds", "Consonant Sounds", "Grammar"], true)
 
-input.textContent = `la noa a ao us fus faes fwus fwaes kidna siltsesalo`//random.value["Standard"]
+input.textContent = `itio tapucyázto nam doməto nam kiliəto nam gáməto nam kezto nam mbanəto yë nézle itio túwus ma vovi'i`//random.value["Standard"]
 setInputHeight();
 updateOutput();
 
@@ -157,6 +157,8 @@ function updateOutput() {
 
     advancedContoller()
 
+    console.log("----------")
+
     if (!value) {
         setOutputText("");
         syllableValidityOutput.value = "";
@@ -172,7 +174,7 @@ function updateOutput() {
         .map(s => s.trim())
         .filter(s => s != "")
 
-    const internalSyllables = ngimeteContent.syllablesPreMap(value.replaceAll(/\r?\n/g, " "))[1].filter(inner => !inner.includes(-1));
+    const internalSyllables = ngimeteContent.syllablesPreMap(value.replaceAll(/\r?\n/g, " "))[1];
 
     let failed = false;
     let failures = [];
@@ -261,7 +263,7 @@ function updateOutput() {
 
                 text += `${wordIndent}${syllableBranch} ${syllables[sy]}`;
 
-                if(!syllables[sy].includes("INVALID")) {
+                if(internalSyllables[wordCounter + w] != undefined) {
                     text += ` (${internalSyllables[wordCounter + w][sy]})`
                 }
                 text += "\n" 

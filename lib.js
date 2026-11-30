@@ -435,6 +435,7 @@ function syllabifyWord(word, groups, templates) {
     let i = 0;
 
     while (i < word.length) {
+        if (word[i] === "-") { i++; continue; }
         let slice = word.slice(i);
         let matched = false;
 
@@ -514,7 +515,6 @@ export class ngimeteContent {
         "c": "-",
         "ə": "-",
         "ā": "a-"
-
     };
 
     // internal to ipa
@@ -555,6 +555,7 @@ export class ngimeteContent {
         "ə": "ᨎ",
         "z": "ᨎ",
         ",": " ᨞",
+        ";": " ᨞",
         ".": " ᨟",
         "?": " ᨟",
         "!": " ᨟",
@@ -635,6 +636,7 @@ export class ngimeteContent {
         "T": "Ss",
         "J": "mnŋs",
         "W": ngimeteContent.diphthongChars.join(""),
+        // "X": "əāzc"
     };
 
     static validSyllableShapes = {
@@ -769,7 +771,7 @@ export class ngimeteContent {
             .split(" ")
             .map(s => {
                 const syllableReport = syllabifyWord(s, ngimeteContent.groups, ngimeteContent.syllables);
-                syllables.push(syllableReport.syllables);
+                if (s !== "" && s !== "|" && s !== "||") syllables.push(syllableReport.syllables);
                 return syllableReport.out;
             })
             .join(" ");
