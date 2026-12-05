@@ -896,17 +896,33 @@ function script(s){
         const curr = prerenderPipeline[i];
         const prev = renderPipeline[renderPipeline.length - 1];
 
-        if(curr.raw){
+        if(curr.raw || prev == undefined){
             renderPipeline.push(curr);
             continue;
         }
 
         const hasAnySlot = curr.top || curr.bottom || curr.left || curr.right;
 
-        if(curr.vowel && hasAnySlot && prev && !prev.raw && !prev.merged && !curr.special){
+        const EOMerger = (
+                prev.vowel == false &&
+                prev.left == true &&
+                prev.right == false &&
+                prev.top == false &&
+                prev.bottom == false
+                && 
+                curr.vowel == true &&
+                curr.left == false &&
+                curr.right == true &&
+                curr.top == false &&
+                curr.bottom == false
+            )
+
+        if(curr.vowel && (hasAnySlot || EOMerger) && prev && !prev.raw && (EOMerger || !prev.merged) && !curr.special){
 
             const slotBlocked = (curr.top && prev.top) || (curr.bottom && prev.bottom) ||
                                 (curr.left && prev.left) || (curr.right && prev.right);
+
+            //sconsole.log(prev, curr)
 
 
             if(!slotBlocked){

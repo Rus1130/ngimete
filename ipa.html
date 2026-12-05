@@ -112,7 +112,6 @@ advancedToggle.addEventListener("change", advancedContoller)
 function advancedContoller(){
     advancedOutput.classList.toggle("hidden", !advancedToggle.checked);
     if(advancedToggle.checked){
-        advancedOutput.style.height = "auto";
         advancedOutput.style.height = advancedOutput.scrollHeight + "px";
     }
     localStorage.setItem("ngimete-ipa-advanced", JSON.stringify(advancedToggle.checked))
@@ -143,13 +142,12 @@ function setOutputText(text) {
     output.value = text;
 
     output.style.height = "auto";
-
     output.style.height = output.scrollHeight + "px";
 }
 
 function setInputHeight(){
     input.style.height = "auto";
-    input.style.height = Math.max(input.scrollHeight, 74)  + "px";
+    input.style.height = input.scrollHeight  + "px";
 }
 
 function updateOutput() {
