@@ -134,7 +134,7 @@ const scriptIPAButton = document.getElementById("script-ipa");
 
 const random = dict.randomWord(["Connecting Letters", "Vowel Sounds", "Consonant Sounds", "Grammar"], true)
 
-input.textContent = `itio tapucyázto nam doməto nam kiliəto nam gáməto nam kezto nam mbanəto yë nézle itio túwus ma vovi'i`//random.value["Standard"]
+input.textContent = "gojgya"// random.value["Standard"]
 setInputHeight();
 updateOutput();
 
@@ -260,7 +260,7 @@ function updateOutput() {
                 text += `${wordIndent}${syllableBranch} ${syllables[sy]}`;
 
                 if(internalSyllables[wordCounter + w] != undefined) {
-                    text += ` (${internalSyllables[wordCounter + w][sy]})`
+                    if(internalSyllables[wordCounter + w][sy] != -1 || !syllables[sy].includes("INVALID")) text += ` (${internalSyllables[wordCounter + w][sy]})`
                 }
                 text += "\n" 
             }

@@ -70,10 +70,7 @@
         <select id="sort-select">
             <option value="comparison" selected>Comparison</option>
             <option value="alphabet">Alphabetical</option>
-        </select><br>
-
-        character begins word:
-        <input type="checkbox" id="onset-checkbox">
+        </select>
     </div>
 
     Click a cell to copy its content to clipboard.
@@ -84,22 +81,19 @@
 
     ConlangContent.toStringInfo = false;
 
-    function isOnset() {
-        return document.getElementById("onset-checkbox").checked;
-    }
-
-    const onsetCheckbox = document.getElementById("onset-checkbox");
-
-    onsetCheckbox.addEventListener("change", () => {
-        const oldTable = document.getElementById("combination-table");
-        if (oldTable) oldTable.remove();
-
-        const combinations = generate2DCombinations();
-        createTable(combinations);
-    });
-
-    const consonants_alphabet_sort = ["Ø", "'", "b", "d", "f", "g", "gy", "h", "k", "ky", "l", "m", "mb", "n", "nd", "ng", "ngg", "p", "s", "t", "ts", "v", "w", "y"];
-    const consonants_comparison_sort = ["Ø", "p", "b", "mb", "t", "d", "nd", "k", "g", "ngg", "f", "v", "s", "ts", "'", "h", "ky", "gy", "m", "n", "ng", "w", "y", "l"];
+    const consonants_alphabet_sort = ["Ø", "'", "b", "d", "f", "g", "gy", "h", "j", "jgy", "k", "ky", "l", "m", "mb", "n", "nd", "ng", "ngg", "p", "s", "t", "ts", "v", "w", "y"];
+    const consonants_comparison_sort = [
+        "Ø",
+        "p", "b", "mb",
+        "t", "d", "nd",
+        "ky", "gy", "jgy", 
+        "k", "g", "ngg", 
+        "f", "v", 
+        "s", "ts", 
+        "h", "'", 
+        "m", "n", "j", "ng", 
+        "w", "y", "l"
+    ];
 
     const vowels_alphabet_sort = ["Ø", "a", "á", "ä", "är", "e", "é", "ë", "i", "í", "o", "ó", "u", "ú", "ü"];
     const vowels_comparison_sort = ["Ø", "a", "á", "ä", "är", "e", "é", "ë", "i", "í", "o", "ó", "u", "ú", "ü"];
@@ -111,11 +105,6 @@
 
     function dialectContent(cc, singleType) {
         let str = cc.toString(undefined, [singleType]);
-
-        if (!isOnset() && str != null) {
-            str = str.replaceAll("ᨌ", "");
-        }
-
         return str;
     }
 

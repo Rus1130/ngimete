@@ -198,19 +198,19 @@ export class Dictionary {
             // voiceless consonants
             "K": set("ptkfsh", ["ky", "ts"]),
             // voiced consonants
-            "G": set("bdmnvwyl'", ["gy", "ngg", "ng", "nd(?!d)", "mb(?!b)"]),
+            "G": set("bdmnvwyl'j", ["gy", "ngg", "ng", "nd(?!d)", "mb(?!b)", "jgy"]),
 
             // all consonants
-            "C": set("ptdkbg'mnfvshwyl", ["ts", "gy", "ky", "ngg", "ng", "nd(?!d)", "mb(?!b)"]),
+            "C": set("ptdkbg'mnfvshwylj", ["ts", "gy", "ky", "ngg", "ng", "nd(?!d)", "mb(?!b)", "jgy"]),
             // all vowels
             "V": set("aeiouáéíóúäëü", ["är"]),
 
             // prenasalized
-            "B": set("", ["ngg", "nd(?!d)", "mb(?!b)"]),
+            "B": set("", ["ngg", "nd(?!d)", "mb(?!b)", "jgy"]),
             // all nasals
-            "N": set("mn", ["ngg", "ng", "nd(?!d)", "mb(?!b)"]),
+            "N": set("mn", ["ngg", "ng", "nd(?!d)", "mb(?!b)", "jgy"]),
             // plain
-            "P":  set("mn", ["ng(?!g)"]),
+            "P":  set("mn", ["ng(?!g)", "j(?!gy)"]),
 
             // Z group
             "Z": set("pbfvsht", ["ts"]),
@@ -353,10 +353,10 @@ function ortho(s){
     s = s.replaceAll("_", "");
 
     const V = ["a", "e", "i", "o", "u", "á", "é", "í", "ó", "ú", "ä", "ë", "ü"]
-    const C = ["b", "d", "f", "g", "h", "k", "l", "m", "n", "p", "s", "t", "v", "w", "y", "r"]
+    const C = ["b", "d", "f", "g", "h", "k", "l", "m", "n", "p", "s", "t", "v", "w", "y", "r", "j"]
     const C1 = ["m", "n", "s", "v", "w", "r"]
     const A = ["b", "d", "f", "h", "k", "l", "t"]
-    const D = ["g", "p", "y"]
+    const D = ["g", "p", "y", "j"]
     const P = ["o", "i", "u"]
 
     for(let i = 0; i < s.length; i++){
@@ -505,10 +505,12 @@ export class ngimeteContent {
     static romanizationToInternal = {
         "mbb": "M", // m.b
         "ndd": "N", // n.d
+        "jgy": "X",
         "ky": "C",
         "gy": "ɟ",
         "är": "Q",
         "ts": "S", // t͡s
+        "j": "ɲ",
         "y": "j",
         "?": ".",
         "!": ".",
@@ -540,6 +542,7 @@ export class ngimeteContent {
 
     // internal to ipa
     static internalToIPA = {
+        "X": "ᶮɟ",
         "A": "aː",
         "E": "eː",
         "I": "iː",
@@ -559,7 +562,10 @@ export class ngimeteContent {
         "..": "",
     };
 
+
+    // these are used in the script map. cannot use romanizationToInternal
     static script_replace_list = {
+        "jgy": "\uE00C",        
         "mbb": "\uE002",
         "ndd": "\uE001",
         "mb": "\uE003",
@@ -592,6 +598,7 @@ export class ngimeteContent {
         g: { base: "ᨍ", bottom: true },
         m: { base: "ᨅ" },
         n: { base: "ᨄ" },
+        j: { base: "ᨌ" },
         f: { base: "ᨂ" },
         v: { base: "ᨂ", bottom: true },
         s: { base: "ᨆ" },
@@ -608,9 +615,10 @@ export class ngimeteContent {
         "\uE007": { base: "ᨉ" }, // ts
 
         // prenasalized
-        "\uE003": { multi: true, parts: [{ raw: true, base: "ᨌ" }, { base: "ᨃ", special: true }] }, // mb
-        "\uE004": { multi: true, parts: [{ raw: true, base: "ᨌ" }, { base: "ᨈ", special: true }] }, // nd
-        "\uE005": { multi: true, parts: [{ raw: true, base: "ᨌ" }, { base: "ᨍ", special: true }] }, // ngg
+        "\uE003": { base: "ᨃ", special: true }, // mb
+        "\uE004": { base: "ᨈ", special: true }, // nd
+        "\uE00C": { base: "ᨇ", special: true }, // jgy
+        "\uE005": { base: "ᨍ", special: true }, // ngg
 
         // non-prenasalized disambiguators
         "\uE002": { multi: true, parts: [{ base: "ᨅ" }, { base: "ᨃ", bottom: true }] }, // m.b
@@ -623,7 +631,7 @@ export class ngimeteContent {
         o: vowel("ᨔ", { right: true }),
         u: vowel("ᨔ", { top: true, right: true }),
         ä: vowel("ᨔ", { bottom: true }),
-        ë: vowel("ᨔ", { /*left: true,*/ special: true }),
+        ë: vowel("ᨔ", { left: true, special: true }),
         ü: vowel("ᨔ", { top: true, special: true }),
         á: vowel("ᨖ"),
         é: vowel("ᨖ", { left: true }),
@@ -651,8 +659,8 @@ export class ngimeteContent {
 
     static groups = {
         "V": "aeiouɑ@YAEIOUQ",  
-        "C": "bdfghklmnpstvwjCɟŋʔSBDG",
-        "N": "mnŋ",
+        "C": "bdfghklmnpstvwjCɟŋʔSBDGɲX",
+        "N": "mnŋɲ",
         "Z": "pbfvshtS",
         "T": "Ss",
         "J": "mnŋs",
@@ -896,7 +904,7 @@ function script(s){
 
     const VOWEL_AA = "ᨖ"
     const VOWEL_LONG_MARKER = "ᨑ"
-    const NEW_SPECIAL = false;
+    const NEW_SPECIAL = true;
     const ALLOW_REPEATED_CONSONANT_MERGE = false;
 
     const prerenderPipeline = [];
@@ -1020,7 +1028,6 @@ function script(s){
 
 
     rendered = rendered.replaceAll('"', "")
-    rendered = rendered.replace(/([^ ])ᨌ/g, "$1");
     rendered = rendered.replace(/ /g, "\u2002"); // en space
     return rendered.replace(/ ᨟$/g, "")
 }
