@@ -109,7 +109,7 @@ pele	to know	Verbs
 pelepele	to understand	Compound Verbs
 ken	to fuck	Verbs
 ima	to sleep	Verbs
-më	to speak	Verbs
+më	to speak, to say	Verbs
 ngale/nggale	to drink	Verbs
 sene	to shriek/make noise	Verbs
 owa le	to agree	Verbs
@@ -250,7 +250,7 @@ kalahala	polite "mbaba mboko"	Nouns
 hühä	exhaustion	Nouns
 ima'on	to knock (someone) unconscious 	Superabstracted Verbs
 ngaowi'on	to defend (from attack)	Superabstracted Verbs
-mbikye	treasure	Nouns
+mbigye	treasure	Nouns
 angtiwí'o	ridiculous	Adjectives
 ndálohí	the passage of time	Compound Nouns
 ndálohí máfëtär	pass (the days) safely	Phrases
@@ -852,3 +852,5 @@ kames	holy forest; trees/forest set aside near the chieftains house to preserve 
 mëlu/tsitso	native forms of writing	Nouns
 kahamëlu	tree writing	Irregular Plural Nouns
 swasi	wheat	Nouns
+vékye'an	to lure (something)	Abstracted Verbs
+vékye'an ngingi	to bring bad luck	Phrases
