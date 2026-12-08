@@ -904,7 +904,6 @@ function script(s){
 
     const VOWEL_AA = "ᨖ"
     const VOWEL_LONG_MARKER = "ᨑ"
-    const NEW_SPECIAL = true;
     const ALLOW_REPEATED_CONSONANT_MERGE = false;
 
     const prerenderPipeline = [];
@@ -932,46 +931,35 @@ function script(s){
             continue;
         }
 
-        const hasAnySlot = curr.top || curr.bottom || curr.left || curr.right || (NEW_SPECIAL && curr.special);
+        const hasAnySlot = curr.top || curr.bottom || curr.left || curr.right || curr.special;
 
-        const EOMerger = (
-                prev.vowel == false &&
+        function createEXMerger(toMerge){
+            return prev.vowel == false &&
                 prev.left == true &&
                 prev.right == false &&
                 prev.top == false &&
                 prev.bottom == false
-                && 
+                &&
                 curr.vowel == true &&
-                curr.left == false &&
-                curr.right == true &&
-                curr.top == false &&
-                curr.bottom == false
-            )
+                curr.left == (toMerge == "left") &&
+                curr.right == (toMerge == "right") &&
+                curr.bottom == (toMerge == "bottom") &&
+                curr.top == (toMerge == "top") &&
+                curr.special == (toMerge == "special");
+        }
 
-        // const allowedDiphthongs = ngimeteContent.diphthongs.map((x) => {
-        //     let diphth = x.split("")
-        //     return {l: diphth[0], r: diphth[1]}
-        // })
-
-        // function checkIfAllowedDiphthong(left, right){
-        //     for(let i = 0; i < allowedDiphthongs.length; i++){
-        //         if(allowedDiphthongs[i].l == left && allowedDiphthongs[i].r == right){
-        //             return true;
-        //         }
-        //     return false;
-        //     }
-        // }
+        const EXMergers = createEXMerger("right") || createEXMerger("bottom") || createEXMerger("top");
 
         if(curr.vowel && 
-            (hasAnySlot || EOMerger) && 
+            (hasAnySlot || EXMergers) && 
             prev && !prev.raw && 
-            (EOMerger || !prev.merged) && 
-            (!curr.special || NEW_SPECIAL)
+            (EXMergers || !prev.merged) && 
+            (!curr.special)
         ){
 
             const slotBlocked = (curr.top && prev.top) || (curr.bottom && prev.bottom) ||
                                 (curr.left && prev.left) || (curr.right && prev.right) ||
-                                (NEW_SPECIAL && curr.special && prev.special)
+                                (curr.special && prev.special)
 
 
             if(!slotBlocked){
@@ -979,7 +967,7 @@ function script(s){
                 prev.bottom = prev.bottom || curr.bottom;
                 prev.left = prev.left || curr.left;
                 prev.right = prev.right || curr.right;
-                if(NEW_SPECIAL) prev.special = prev.special || curr.special;
+                prev.special = prev.special || curr.special;
                 prev.merged = true;
 
                 if(curr.base === VOWEL_AA){
