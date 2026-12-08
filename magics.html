@@ -130,7 +130,7 @@
 </body>
 <script type="module">
     import { dict } from './dictionary.js';
-    import { Writer } from './lib.js';
+    import { ConlangContent } from './lib.js';
 
     const letter_table = {
          "f": { q1:  0.8, q2: -0.5 },
@@ -357,7 +357,7 @@
         const elementCounts = {};
 
         words.forEach(word => {
-            let ipa = new Writer(word.value.Standard).ipa().replaceAll(/[\[\]]/g, "");
+            let ipa = new ConlangContent(word.value.Standard).toString(true, ["ipa"])
 
             let sounds = tokenizeSyllable(ipa);
 
