@@ -1067,37 +1067,6 @@ export class ConlangContent {
     }
 }
 
-export class Writer {
-    constructor(text){
-        this.text = text.trim().normalize("NFC");
-    }
-
-    ipa(){
-        return this.text.split("\n").map(ngimeteContent.ipa).join("\n").replaceAll("[]", "\n")
-    }
-
-    ortho(){
-        return ortho(this.text)
-    }
-
-    script(){
-        return script(this.ortho())
-    }
-
-    all(alternateMode = false){
-        return this.both(alternateMode)
-    }
-
-    both(alternateMode = false){
-        if(alternateMode){
-            return this.text.split("\n").map(line => {
-                return `${ortho(line)}\n${ngimeteContent.ipa(line).replaceAll("[]", "")}`
-            }).join("\n")
-        }
-        return `${this.ortho()}\n${this.ipa()}`
-    }
-}
-
 export class Word {
     static dialects = [];
     static setDialects(dialects = ["Standard"]) {
