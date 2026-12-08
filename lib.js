@@ -480,8 +480,29 @@ export class ngimeteContent {
         special: "ᨛ",
     }
 
+    static everyTheoreticalDiphthong = () => {
+        const arr = [];
+        const preMap = ngimeteContent.romanizationToInternal;
+        const vowels = ngimeteContent.groups.V;
+
+        const reversePreMap = Object.fromEntries(
+            Object.entries(preMap).map(([key, value]) => [value, key])
+        );
+
+        for (let i = 0; i < vowels.length; i++) {
+            for (let j = 0; j < vowels.length; j++) {
+                const left = reversePreMap[vowels[i]] ?? vowels[i];
+                const right = reversePreMap[vowels[j]] ?? vowels[j];
+
+                arr.push(left + right);
+            }
+        }
+
+        return arr.join(" ");
+    }
+
     // orthography to internal
-    static preMap = {
+    static romanizationToInternal = {
         "mbb": "M", // m.b
         "ndd": "N", // n.d
         "ky": "C",
@@ -518,7 +539,7 @@ export class ngimeteContent {
     };
 
     // internal to ipa
-    static postMap = {
+    static internalToIPA = {
         "A": "aː",
         "E": "eː",
         "I": "iː",
@@ -591,7 +612,7 @@ export class ngimeteContent {
         "\uE004": { multi: true, parts: [{ raw: true, base: "ᨌ" }, { base: "ᨈ", special: true }] }, // nd
         "\uE005": { multi: true, parts: [{ raw: true, base: "ᨌ" }, { base: "ᨍ", special: true }] }, // ngg
 
-        // geminate clusters
+        // non-prenasalized disambiguators
         "\uE002": { multi: true, parts: [{ base: "ᨅ" }, { base: "ᨃ", bottom: true }] }, // m.b
         "\uE001": { multi: true, parts: [{ base: "ᨄ" }, { base: "ᨊ" }] },               // n.d
 
@@ -602,7 +623,7 @@ export class ngimeteContent {
         o: vowel("ᨔ", { right: true }),
         u: vowel("ᨔ", { top: true, right: true }),
         ä: vowel("ᨔ", { bottom: true }),
-        ë: vowel("ᨔ", { special: true }),
+        ë: vowel("ᨔ", { /*left: true,*/ special: true }),
         ü: vowel("ᨔ", { top: true, special: true }),
         á: vowel("ᨖ"),
         é: vowel("ᨖ", { left: true }),
@@ -749,13 +770,13 @@ export class ngimeteContent {
                         /[\uE000-\uF8FF]/g,
                         char => ngimeteContent.diphthongs[char.codePointAt(0) - 0xE000] ?? char
                     );
-                    return applyRules(syllable, ngimeteContent.postMap);
+                    return applyRules(syllable, ngimeteContent.internalToIPA);
                 })
             ]);
         })
     );
 
-    static syllablesPreMap(input) {
+    static syllabizeInternal(input) {
 
         let s = normalize(ortho(input));
 
@@ -763,7 +784,7 @@ export class ngimeteContent {
         s = s.replaceAll(/\s*[.!?]\s*/g, " || ");  // mid-text sentence breaks become ||
         s = s.replaceAll(/\s*,\s*/g, " | ");
 
-        s = applyRules(s, ngimeteContent.preMap);
+        s = applyRules(s, ngimeteContent.romanizationToInternal);
 
         const syllables = [];
 
@@ -782,7 +803,7 @@ export class ngimeteContent {
     }
 
     static ipa(input) {
-        let s = ngimeteContent.syllablesPreMap(input)[0];
+        let s = ngimeteContent.syllabizeInternal(input)[0];
 
         const IPA_FIXES = {
             "n": "n̪",
@@ -799,7 +820,7 @@ export class ngimeteContent {
         
         s = applyRules(s, IPA_FIXES);
 
-        s = applyRules(s, ngimeteContent.postMap);
+        s = applyRules(s, ngimeteContent.internalToIPA);
 
         let result = `[${s}]`
 
@@ -875,6 +896,8 @@ function script(s){
 
     const VOWEL_AA = "ᨖ"
     const VOWEL_LONG_MARKER = "ᨑ"
+    const NEW_SPECIAL = false;
+    const ALLOW_REPEATED_CONSONANT_MERGE = false;
 
     const prerenderPipeline = [];
 
@@ -901,7 +924,7 @@ function script(s){
             continue;
         }
 
-        const hasAnySlot = curr.top || curr.bottom || curr.left || curr.right;
+        const hasAnySlot = curr.top || curr.bottom || curr.left || curr.right || (NEW_SPECIAL && curr.special);
 
         const EOMerger = (
                 prev.vowel == false &&
@@ -917,12 +940,30 @@ function script(s){
                 curr.bottom == false
             )
 
-        if(curr.vowel && (hasAnySlot || EOMerger) && prev && !prev.raw && (EOMerger || !prev.merged) && !curr.special){
+        // const allowedDiphthongs = ngimeteContent.diphthongs.map((x) => {
+        //     let diphth = x.split("")
+        //     return {l: diphth[0], r: diphth[1]}
+        // })
+
+        // function checkIfAllowedDiphthong(left, right){
+        //     for(let i = 0; i < allowedDiphthongs.length; i++){
+        //         if(allowedDiphthongs[i].l == left && allowedDiphthongs[i].r == right){
+        //             return true;
+        //         }
+        //     return false;
+        //     }
+        // }
+
+        if(curr.vowel && 
+            (hasAnySlot || EOMerger) && 
+            prev && !prev.raw && 
+            (EOMerger || !prev.merged) && 
+            (!curr.special || NEW_SPECIAL)
+        ){
 
             const slotBlocked = (curr.top && prev.top) || (curr.bottom && prev.bottom) ||
-                                (curr.left && prev.left) || (curr.right && prev.right);
-
-            //sconsole.log(prev, curr)
+                                (curr.left && prev.left) || (curr.right && prev.right) ||
+                                (NEW_SPECIAL && curr.special && prev.special)
 
 
             if(!slotBlocked){
@@ -930,6 +971,7 @@ function script(s){
                 prev.bottom = prev.bottom || curr.bottom;
                 prev.left = prev.left || curr.left;
                 prev.right = prev.right || curr.right;
+                if(NEW_SPECIAL) prev.special = prev.special || curr.special;
                 prev.merged = true;
 
                 if(curr.base === VOWEL_AA){
@@ -945,8 +987,6 @@ function script(s){
             renderPipeline.push(curr);
         }
     }
-
-    const ALLOW_REPEATED_CONSONANT_MERGE = true;
 
     if(ALLOW_REPEATED_CONSONANT_MERGE) for(let i = 0; i < renderPipeline.length - 1; i++){
         let curr = renderPipeline[i];
