@@ -510,8 +510,8 @@ export class ngimeteContent {
         "gy": "ɟ",
         "är": "Q",
         "ts": "S", // t͡s
-        "j": "ɲ",
-        "y": "j",
+        "j": "ɲ", // 
+        "y": "J",
         "?": ".",
         "!": ".",
 
@@ -532,6 +532,8 @@ export class ngimeteContent {
         "ä": "ɑ",
         "ë": "@",
         "ü": "Y",
+
+
         "..": ".",
 
         "z": "-",
@@ -553,6 +555,7 @@ export class ngimeteContent {
         "D": "ⁿd",
         "G": "ᵑɡ",
         "Y": "y",
+        "J": "j",
         "S": "t͡s",
         "M": "mb",
         "N": "nd",
@@ -598,13 +601,13 @@ export class ngimeteContent {
         g: { base: "ᨍ", bottom: true },
         m: { base: "ᨅ" },
         n: { base: "ᨄ" },
-        j: { base: "ᨌ" },
         f: { base: "ᨂ" },
         v: { base: "ᨂ", bottom: true },
         s: { base: "ᨆ" },
         h: { base: "ᨀ", bottom: true },
         w: { base: "ᨏ" },
         y: { base: "ᨒ" },
+        j: { base: "ᨌ" },
         l: { base: "ᨓ" },
 
         // placeholder symbols (see script_replace_list)
@@ -659,13 +662,12 @@ export class ngimeteContent {
 
     static groups = {
         "V": "aeiouɑ@YAEIOUQ",  
-        "C": "bdfghklmnpstvwjCɟŋʔSBDGɲX",
+        "C": "bdfghklmnpstvwJCɟŋʔSBDGɲX",
         "N": "mnŋɲ",
         "Z": "pbfvshtS",
         "T": "Ss",
         "J": "mnŋs",
         "W": ngimeteContent.diphthongChars.join(""),
-        // "X": "əāzc"
     };
 
     static validSyllableShapes = {
