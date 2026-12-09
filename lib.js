@@ -904,7 +904,6 @@ function script(s){
 
     const VOWEL_AA = "ᨖ"
     const VOWEL_LONG_MARKER = "ᨑ"
-    const ALLOW_REPEATED_CONSONANT_MERGE = false;
 
     const prerenderPipeline = [];
 
@@ -953,8 +952,7 @@ function script(s){
         if(curr.vowel && 
             (hasAnySlot || EXMergers) && 
             prev && !prev.raw && 
-            (EXMergers || !prev.merged) && 
-            (!curr.special)
+            (EXMergers || !prev.merged)
         ){
 
             const slotBlocked = (curr.top && prev.top) || (curr.bottom && prev.bottom) ||
@@ -981,26 +979,6 @@ function script(s){
             }
         } else {
             renderPipeline.push(curr);
-        }
-    }
-
-    if(ALLOW_REPEATED_CONSONANT_MERGE) for(let i = 0; i < renderPipeline.length - 1; i++){
-        let curr = renderPipeline[i];
-        let next = renderPipeline[i + 1];
-
-        if(
-            next.base == curr.base && 
-            curr.special == false  && 
-            next.special == false  &&
-            curr.vowel == false    && 
-            next.vowel == false
-        ){
-            if(next.top || next.left || next.right || next.bottom || next.special) continue;
-
-            curr.special = true;
-
-            renderPipeline.splice(i + 1, 1);
-            i--;
         }
     }
 
